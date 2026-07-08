@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teams R&D Assistant Mockup</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, Segoe UI, Arial, sans-serif; background: #F3F2F1; color: #0f172a; }
+    .wrap { max-width: 1400px; margin: 24px auto; border-radius: 28px; overflow: hidden; box-shadow: 0 25px 50px rgba(0,0,0,0.15); border: 1px solid #e2e8f0; background: white; }
+    .layout { display: grid; grid-template-columns: 280px 1fr; min-height: 820px; }
+    .sidebar { background: #201547; color: white; padding: 20px; display: flex; flex-direction: column; }
+    .brand { display: flex; gap: 12px; align-items: center; margin-bottom: 24px; }
+    .logo { width: 40px; height: 40px; border-radius: 16px; background: #5B5FC7; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .smallcap { font-size: 11px; text-transform: uppercase; letter-spacing: 0.18em; color: rgba(255,255,255,0.55); margin-bottom: 12px; }
+    .scenario-btn { width: 100%; text-align: left; border: none; border-radius: 18px; padding: 14px 16px; color: white; background: rgba(255,255,255,0.06); margin-bottom: 8px; cursor: pointer; }
+    .scenario-btn:hover { background: rgba(255,255,255,0.12); }
+    .scenario-btn.active { background: #5B5FC7; }
+    .scenario-title { font-size: 14px; font-weight: 600; }
+    .scenario-sub { font-size: 12px; color: rgba(255,255,255,0.72); margin-top: 4px; }
+    .side-note { margin-top: auto; border-radius: 18px; background: rgba(255,255,255,0.06); padding: 16px; font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.84); }
+    .main { background: #FAFAFB; display: flex; flex-direction: column; }
+    .topbar { background: white; border-bottom: 1px solid #e2e8f0; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .badge { font-size: 12px; background: #EDE9FE; color: #5B21B6; padding: 8px 12px; border-radius: 999px; }
+    .chat { flex: 1; padding: 24px; overflow: auto; }
+    .row { display: flex; margin-bottom: 16px; }
+    .row.user { justify-content: flex-end; }
+    .row.bot { justify-content: flex-start; }
+    .bubble { max-width: 78%; border-radius: 20px; padding: 14px 16px; line-height: 1.6; font-size: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); white-space: pre-wrap; }
+    .row.user .bubble { background: #5B5FC7; color: white; }
+    .row.bot .bubble { background: white; color: #1e293b; border: 1px solid #e2e8f0; }
+    .card { margin-top: 12px; border-radius: 14px; padding: 12px; background: #F5F3FF; border: 1px solid #D8CCFF; }
+    .row.user .card { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.2); }
+    .card h4 { margin: 0 0 8px 0; font-size: 14px; color: #4C1D95; }
+    .row.user .card h4 { color: white; }
+    .card p { margin: 0 0 8px 0; font-size: 13px; }
+    .card ul { margin: 0; padding-left: 20px; font-size: 13px; }
+    .actions { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .action { border: none; border-radius: 999px; padding: 8px 12px; font-size: 12px; cursor: pointer; background: #EDE9FE; color: #5B21B6; }
+    .row.user .action { background: white; color: #4B3FBF; }
+    .composer { border-top: 1px solid #e2e8f0; background: white; padding: 16px 24px; }
+    .composer-box { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 18px; padding: 14px 16px; color: #94a3b8; font-size: 14px; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { min-height: auto; }
+      .bubble { max-width: 92%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo">AI</div>
+          <div>
+            <div style="font-weight:600;">R&D Assistant</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.7);">Teams mockup</div>
+          </div>
+        </div>
+
+        <div class="smallcap">Scenarios</div>
+        <div id="scenarios"></div>
+
+        <div class="side-note">
+          <div style="font-weight:600;margin-bottom:8px;">What this mockup shows</div>
+          <ul style="padding-left:18px; margin:0;">
+            <li>Source-based search in Teams</li>
+            <li>Guided document creation by template</li>
+            <li>Image / diagram assisted drafting</li>
+            <li>Test planning and reporting workflow</li>
+            <li>Generated draft specification after AI-assisted authoring</li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="topbar">
+          <div>
+            <div id="main-title" style="font-size:20px;font-weight:700;"></div>
+            <div id="main-sub" style="font-size:14px;color:#64748b;margin-top:4px;"></div>
+          </div>
+          <div class="badge">Microsoft Teams style concept</div>
+        </div>
+
+        <div id="chat" class="chat"></div>
+
+        <div class="composer">
+          <div class="composer-box">Type a message to the assistant…</div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const scenarios = {
+      home: {
+        title: "AI Documentation Assistant",
+        subtitle: "R&D Knowledge & Documentation Support",
+        messages: [
+          { role: "bot", text: "Hi, I can help your R&D team work with technical documentation, source-based search, image-assisted descriptions, and test-related records. What would you like to do today?", actions: ["Search existing documentation", "Create a new technical document", "Describe from image / diagram", "Prepare test plan / report", "Show generated specification"] }
+        ]
+      },
+      search: {
+        title: "Documentation Search",
+        subtitle: "Source-grounded answer flow",
+        messages: [
+          { role: "user", text: "I need to find whether the current module revision already has a documented thermal limitation." },
+          { role: "bot", text: "I found several relevant references in the existing documentation.", card: {
+            heading: "Short conclusion",
+            body: "The current knowledge base contains references to thermal limitations, but wording differs by revision. The strongest source appears in the latest thermal design notes.",
+            bullets: [
+              "Thermal Design Notes – Rev. C / Operating Conditions",
+              "Component Validation Summary / Environmental Constraints",
+              "System Integration Notes / Thermal Dependencies"
+            ]
+          }, actions: ["Open source", "Ask follow-up", "Show latest revision only"] },
+          { role: "user", text: "Show only the latest revision." },
+          { role: "bot", text: "Narrowing the search to the latest revision.", card: {
+            heading: "Updated result",
+            body: "For the latest revision, the most relevant source is Thermal Design Notes – Rev. C, where the operating temperature range is documented.",
+            bullets: [
+              "Primary source: Thermal Design Notes – Rev. C",
+              "Section: Operating Conditions",
+              "Secondary source: Component Validation Summary"
+            ]
+          }, actions: ["Open document", "Compare previous revision", "Ask another question"] }
+        ]
+      },
+      create: {
+        title: "Guided Document Creation",
+        subtitle: "Template-based authoring flow",
+        messages: [
+          { role: "user", text: "I need to prepare a first draft of a technical specification for a new module." },
+          { role: "bot", text: "I can help you build the draft using a structured template.", actions: ["Technical Specification", "Component Description", "Requirement Record", "Design Change Note", "Verification / Validation Plan", "Test Summary / Report"] },
+          { role: "user", text: "Technical Specification" },
+          { role: "bot", text: "Great. To generate the first draft, please provide the following:", card: {
+            heading: "Required inputs",
+            body: "You can reply in one message or point by point.",
+            bullets: [
+              "Module / component name",
+              "Primary purpose",
+              "Key characteristics or parameters",
+              "Interfaces and dependencies",
+              "Operating constraints",
+              "Do you want to attach a diagram or screenshot?"
+            ]
+          } },
+          { role: "user", text: "Module X3. Purpose: signal control inside the main assembly. Key characteristics: low power consumption, stable operation under defined load. Depends on interface block and power unit. Has temperature and integration constraints. Yes, I want to attach a diagram." },
+          { role: "bot", text: "I prepared the initial draft structure.", card: {
+            heading: "Draft sections generated",
+            body: "The draft is ready for refinement.",
+            bullets: [
+              "1. Overview",
+              "2. Purpose",
+              "3. Key Functional Characteristics",
+              "4. Interfaces and Dependencies",
+              "5. Operational Constraints"
+            ]
+          }, actions: ["Add diagram", "Refine parameters", "Generate v1 draft", "Export to Word", "Show generated specification"] }
+        ]
+      },
+      image: {
+        title: "Image / Diagram Assisted Description",
+        subtitle: "Vision-assisted documentation flow",
+        messages: [
+          { role: "user", text: "I want to add a diagram to the specification and generate a structured description based on it." },
+          { role: "bot", text: "Please upload a diagram, screenshot, or technical image. I’ll help prepare both a figure description and a draft section for the document.", actions: ["Upload file"] },
+          { role: "user", text: "module_diagram_v2.png uploaded" },
+          { role: "bot", text: "I reviewed the image and identified several potentially relevant elements.", card: {
+            heading: "Detected visual elements",
+            body: "These are likely useful for the document draft:",
+            bullets: [
+              "Central functional block",
+              "Interface connection points",
+              "Dependent supporting elements",
+              "Revision markers",
+              "Layered interaction layout"
+            ]
+          }, actions: ["Generate figure explanation", "Generate technical description", "Generate both"] },
+          { role: "user", text: "Generate both." },
+          { role: "bot", text: "Done. I prepared two outputs.", card: {
+            heading: "Generated content",
+            body: "1) Figure explanation: The diagram shows the main module structure, including the central functional unit, interface connection points, and dependent supporting blocks. 2) Draft technical section: The module consists of a central control block connected to interface elements and dependent support components.",
+            bullets: [
+              "Can be inserted into the draft specification",
+              "Can be refined into more formal language",
+              "Missing details can be collected through follow-up questions"
+            ]
+          }, actions: ["Add to document", "Refine wording", "Ask follow-up questions", "Show generated specification"] }
+        ]
+      },
+      test: {
+        title: "Test Plan / Test Report",
+        subtitle: "Validation and reporting workflow",
+        messages: [
+          { role: "user", text: "I need to prepare a validation test plan for the next prototype iteration." },
+          { role: "bot", text: "I can help you build a structured test plan. Please clarify:", card: {
+            heading: "Test plan inputs",
+            body: "Please provide the following:",
+            bullets: [
+              "What exactly is being validated?",
+              "Current version / revision",
+              "Test configuration",
+              "Acceptance criteria",
+              "Known risks or previous findings"
+            ]
+          } },
+          { role: "user", text: "We are validating stable operation in the new configuration. Revision B. Updated power setup + revised interface block. Acceptance criteria: stable operation without degradation during the test cycle. Previous issue: instability under load." },
+          { role: "bot", text: "I prepared the initial Validation Test Plan structure.", card: {
+            heading: "Draft test plan",
+            body: "The draft includes the essential sections for review.",
+            bullets: [
+              "Test Objective",
+              "Revision Context",
+              "Test Configuration",
+              "Acceptance Criteria",
+              "Known Risks / Previous Findings",
+              "Proposed Test Steps"
+            ]
+          }, actions: ["Generate full test plan", "Add detailed steps", "Create report template"] },
+          { role: "user", text: "Here is the transcript from the review discussion after the test." },
+          { role: "bot", text: "I processed the transcript and prepared a draft summary.", card: {
+            heading: "Extracted test summary",
+            body: "The test was executed on Rev. B with the updated power setup. The transcript indicates several observations under load and one parameter that requires clarification.",
+            bullets: [
+              "Scope captured",
+              "Observed results summarized",
+              "Issues / findings extracted",
+              "Open questions highlighted",
+              "Recommended next steps prepared"
+            ]
+          }, actions: ["Generate full report", "Highlight risks", "Create Teams summary post"] }
+        ]
+      },
+      specification: {
+        title: "Generated Specification",
+        subtitle: "Draft document after AI-assisted authoring",
+        messages: [
+          { role: "bot", text: "Below is the generated draft specification based on the provided inputs, detected constraints, and visual context. The user can review, refine, export, or continue editing in Teams.", card: {
+            heading: "Technical Specification — Draft v1",
+            body: "Document type: Technical Specification\nStatus: Draft generated from guided input\nModule: X3\nRevision context: Initial working draft",
+            bullets: [
+              "1. Overview — Module X3 is a signal-control module used within the main assembly to coordinate processing and stable signal handling.",
+              "2. Purpose — The module supports controlled signal operation inside the primary configuration and is intended to work together with the interface block and the power unit.",
+              "3. Key Characteristics — Low power consumption; stable operation under defined load; expected compatibility with current integration architecture.",
+              "4. Interfaces and Dependencies — Depends on interface block and power unit; interacts with surrounding assembly components via defined interface points.",
+              "5. Operational Constraints — Temperature-related constraints apply; integration constraints must be validated against the broader system configuration.",
+              "6. Visual Reference Summary — Uploaded diagram indicates a central functional block, interface connection points, supporting elements, and revision markers relevant for the description.",
+              "7. Open Points — Numeric parameters pending; expected operating range to be confirmed; validation references to be linked in next revision."
+            ]
+          }, actions: ["Refine section", "Add missing parameters", "Export to Word", "Create change note"] },
+          { role: "user", text: "Refine section 5 and make the wording more formal." },
+          { role: "bot", text: "Updated Section 5 in a more formal specification style.", card: {
+            heading: "Revised Section 5 — Operational Constraints",
+            body: "The module shall operate only within the defined environmental and integration conditions approved for the target configuration. Temperature-related limitations and system-level integration constraints shall be validated prior to final release.",
+            bullets: [
+              "Tone updated to formal specification language",
+              "Constraint wording normalized",
+              "Ready for inclusion in next draft revision"
+            ]
+          }, actions: ["Update document", "Export revised draft", "Add verification link"] }
+        ]
+      }
+    };
+
+    const actionMap = {
+      "Search existing documentation": "search",
+      "Create a new technical document": "create",
+      "Describe from image / diagram": "image",
+      "Prepare test plan / report": "test",
+      "Show generated specification": "specification",
+      "Ask follow-up": "search",
+      "Show latest revision only": "search",
+      "Technical Specification": "create",
+      "Upload file": "image",
+      "Generate both": "image",
+      "Generate full test plan": "test"
+    };
+
+    let active = "home";
+
+    function renderSidebar() {
+      const container = document.getElementById("scenarios");
+      container.innerHTML = "";
+      Object.entries(scenarios).forEach(([key, value]) => {
+        const btn = document.createElement("button");
+        btn.className = "scenario-btn" + (key === active ? " active" : "");
+        btn.innerHTML = '<div class="scenario-title">' + value.title + '</div><div class="scenario-sub">' + value.subtitle + '</div>';
+        btn.onclick = () => { active = key; render(); };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderChat() {
+      const chat = document.getElementById("chat");
+      const current = scenarios[active];
+      document.getElementById("main-title").textContent = current.title;
+      document.getElementById("main-sub").textContent = current.subtitle;
+      chat.innerHTML = "";
+
+      current.messages.forEach(msg => {
+        const row = document.createElement("div");
+        row.className = "row " + msg.role;
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.textContent = msg.text;
+
+        if (msg.card) {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = '<h4>' + msg.card.heading + '</h4><p>' + msg.card.body + '</p>';
+          if (msg.card.bullets && msg.card.bullets.length) {
+            const ul = document.createElement("ul");
+            msg.card.bullets.forEach(b => {
+              const li = document.createElement("li");
+              li.textContent = b;
+              ul.appendChild(li);
+            });
+            card.appendChild(ul);
+          }
+          bubble.appendChild(card);
+        }
+
+        if (msg.actions && msg.actions.length) {
+          const actions = document.createElement("div");
+          actions.className = "actions";
+          msg.actions.forEach(a => {
+            const btn = document.createElement("button");
+            btn.className = "action";
+            btn.textContent = a;
+            btn.onclick = () => {
+              if (actionMap[a]) {
+                active = actionMap[a];
+                render();
+              }
+            };
+            actions.appendChild(btn);
+          });
+          bubble.appendChild(actions);
+        }
+
+        row.appendChild(bubble);
+        chat.appendChild(row);
+      });
+    }
+
+    function render() {
+      renderSidebar();
+      renderChat();
+    }
+
+    render();
+  </script>
+</body>
+</html>
